@@ -23,3 +23,19 @@ if (!Blob.prototype.text) {
     configurable: true,
   });
 }
+
+// jsdom 31 implements URL.createObjectURL against its own Blob internals, but
+// vitest's jsdom environment exposes Node's Blob to test code, so the real call
+// throws. Stub both methods unconditionally (a typeof guard is not enough: the
+// methods exist yet still throw). The fake URL string is never fetched because
+// the exporter tests stub the whole canvas/Image/toBlob plumbing.
+Object.defineProperty(URL, 'createObjectURL', {
+  value: () => 'blob:mock-object-url',
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: () => {},
+  writable: true,
+  configurable: true,
+});
